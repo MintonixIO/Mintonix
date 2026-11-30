@@ -1,16 +1,21 @@
 import { Suspense } from "react";
-import { io } from "next/cache";
+import { cacheLife, io } from "next/cache";
 import Link from "next/link";
 import { listLocalMatches } from "@/components/rally-player/local-match";
 import { Brand } from "@/components/ui/brand";
 import { site, type SocialPlatform } from "./site";
 import styles from "./site.module.css";
 
-/** Opens the demo match in the viewer; the library stands in while none is available. */
-async function ViewerLink() {
+async function MatchViewerLink() {
   await io();
   const [match] = await listLocalMatches();
   return <Link href={match ? `/watch/${match.matchId}` : "/library"}>Rally viewer</Link>;
+}
+
+async function PublishedViewerLink() {
+  "use cache";
+  cacheLife("max");
+  return <MatchViewerLink />;
 }
 
 /** `wide` follows the match viewer's full-width shell instead of the site column. */
@@ -32,7 +37,9 @@ export function SiteFooter({ wide = false }: { wide?: boolean }) {
         </div>
         <nav className={styles.footerLinks} aria-labelledby="footer-explore">
           <h2 id="footer-explore">Explore</h2>
-          <Suspense fallback={<Link href="/library">Rally viewer</Link>}><ViewerLink /></Suspense>
+          {process.env.MINTONIX_LOCAL_MATCHES_DIR ? (
+            <Suspense fallback={<Link href="/library">Rally viewer</Link>}><MatchViewerLink /></Suspense>
+          ) : <PublishedViewerLink />}
           <Link href="/library">Library</Link>
           <Link href="/blog">Blog</Link>
         </nav>

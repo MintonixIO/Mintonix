@@ -3,7 +3,7 @@ import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
-import { hasLocalAnalysis, listLocalMatches, readLocalAnalysis, readLocalMatch } from "./local-match.ts";
+import { hasLocalAnalysis, listLocalMatches, listLocalMatchesWithAnalysis, readLocalAnalysis, readLocalMatch } from "./local-match.ts";
 import { listLocalRallyMotion, readLocalRallyMotion } from "./local-rally-files.ts";
 import { analysisFixture, matchFixture, metadataFixture, rallyMotionFixture } from "./test-fixtures.ts";
 
@@ -73,7 +73,7 @@ test("the library lists all valid matches and excludes invalid entries", () => w
   process.env.MINTONIX_LOCAL_MATCHES_DIR = directory;
   assert.deepEqual(await listLocalMatches(), []);
   for (const id of ["match-b", "match-a", "wrong-id", "Invalid ID"]) {
-    await writeMatch(directory, id, { ...matchFixture(), matchId: id === "wrong-id" ? "other" : id, title: `Match ${id}` });
+    await writeMatch(directory, id, { ...matchFixture(), matchId: id === "wrong-id" ? "other" : id, title: `Match ${id}` }, id === "match-b" ? analysisFixture() : null);
   }
   await writeMatch(directory, "invalid", "{}");
   await mkdir(join(directory, "old-layout"));
@@ -83,6 +83,8 @@ test("the library lists all valid matches and excludes invalid entries", () => w
   const matches = await listLocalMatches();
   assert.deepEqual(matches.map((match) => match.matchId), ["match-a", "match-b"]);
   assert.equal(matches[0].title, "Match match-a");
+  const entries = await listLocalMatchesWithAnalysis();
+  assert.deepEqual(entries.map(({ match, analysed }) => [match.matchId, analysed]), [["match-a", false], ["match-b", true]]);
   process.env.MINTONIX_LOCAL_MATCHES_DIR = "relative/path";
   await assert.rejects(listLocalMatches(), /absolute path/);
 }));

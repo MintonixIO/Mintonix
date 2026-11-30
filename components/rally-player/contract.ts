@@ -51,6 +51,7 @@ export const posesInfoSchema = z.object({
 export const matchSchema = z.object({
   matchId: id,
   title: z.string().trim().min(1),
+  date: z.iso.date().optional().describe("Day the match was played (YYYY-MM-DD); the library lists the most recent first"),
   players: z.tuple([playerSchema, playerSchema]),
   source: z.object({
     provider: z.literal("youtube"),

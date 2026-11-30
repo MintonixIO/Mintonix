@@ -42,7 +42,7 @@ async function readLocalMetadata(matchId: string): Promise<{ match: Match; analy
 }
 
 /** Only publish matches with a valid metadata file. Video plays from its YouTube source. */
-export async function listLocalMatches(): Promise<Match[]> {
+export async function listLocalMatchesWithAnalysis(): Promise<{ match: Match; analysed: boolean }[]> {
   const directory = matchesDirectory();
   let entries;
   try {
@@ -53,9 +53,16 @@ export async function listLocalMatches(): Promise<Match[]> {
   }
   const results = await Promise.allSettled(entries
     .filter((entry) => entry.isDirectory() && idPattern.test(entry.name))
-    .map((entry) => readLocalMatch(entry.name)));
+    .map(async (entry) => {
+      const metadata = await readLocalMetadata(entry.name);
+      return metadata && { match: metadata.match, analysed: metadata.analysis !== null };
+    }));
   return results.flatMap((result) => result.status === "fulfilled" && result.value ? [result.value] : [])
-    .sort((a, b) => a.matchId.localeCompare(b.matchId));
+    .sort((a, b) => a.match.matchId.localeCompare(b.match.matchId));
+}
+
+export async function listLocalMatches(): Promise<Match[]> {
+  return (await listLocalMatchesWithAnalysis()).map(({ match }) => match);
 }
 
 export async function readLocalMatch(matchId: string): Promise<Match | null> {
