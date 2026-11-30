@@ -1,23 +1,23 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
-import { io } from "next/cache";
+import { cacheLife, io } from "next/cache";
 import Link from "next/link";
 import Image from "next/image";
 import { formatPlayTime, matchResult } from "@/components/rally-player/coverage";
-import { hasLocalAnalysis, listLocalMatches } from "@/components/rally-player/local-match";
+import { listLocalMatchesWithAnalysis } from "@/components/rally-player/local-match";
 import { groupMatchesByEvent } from "@/components/rally-player/library";
 import { pageMetadata } from "@/components/site/site";
 import styles from "./library.module.css";
 
 export const metadata: Metadata = pageMetadata({
   title: "Badminton match library",
-  description: "Badminton matches to watch rally by rally, with shot analysis and 3D replays: finals and semifinals from the 2025 BWF World Tour.",
+  description: "Badminton matches to watch rally by rally, with shot analysis and 3D replays: men’s and women’s singles from BWF tournaments, 2018 to 2025.",
   path: "/library",
 });
 
 async function MatchLibrary() {
   await io();
-  const matches = await Promise.all((await listLocalMatches()).map(async (match) => ({ match, analysed: await hasLocalAnalysis(match), result: matchResult(match) })));
+  const matches = (await listLocalMatchesWithAnalysis()).map((entry) => ({ ...entry, result: matchResult(entry.match) }));
 
   if (matches.length === 0) {
     return (
@@ -89,16 +89,24 @@ async function MatchLibrary() {
   );
 }
 
+async function PublishedMatchLibrary() {
+  "use cache";
+  cacheLife("max");
+  return <MatchLibrary />;
+}
+
 export default function LibraryPage() {
   return (
     <main id="main" className={styles.library}>
       <header className={styles.heading}>
         <h1>Library</h1>
-        <p>Men’s singles finals and semifinals from the 2025 BWF World Tour, with dead time and replays cut so every rally is ready to watch.</p>
+        <p>Men’s and women’s singles from BWF tournaments, 2018 to 2025, with dead time and replays cut so every rally is ready to watch.</p>
       </header>
-      <Suspense fallback={<p className={styles.count} role="status">Loading matches…</p>}>
-        <MatchLibrary />
-      </Suspense>
+      {process.env.MINTONIX_LOCAL_MATCHES_DIR ? (
+        <Suspense fallback={<p className={styles.count} role="status">Loading matches…</p>}>
+          <MatchLibrary />
+        </Suspense>
+      ) : <PublishedMatchLibrary />}
     </main>
   );
 }

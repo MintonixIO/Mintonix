@@ -21,8 +21,8 @@ The app is a single package at the repository root. The backend is maintained se
 
 ## Hero actions
 
-The hero's main action, **Try the demo**, opens the first available local match
-(or the library when none is configured). The match-link field below it is
+The hero's main action, **Browse the library**, opens the match library.
+The match-link field below it is
 disabled and labelled "Coming soon": processing a new match from its link is not
 implemented, so the page must not accept a link or suggest a job was created.
 

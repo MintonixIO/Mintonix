@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { MatchLinkForm } from "@/components/match-link/match-link-form";
-import { DemoAction } from "@/components/home/demo-action";
 import { RallyDemo } from "@/components/home/rally-demo";
 import { FeaturedMatch } from "@/components/home/featured-match";
 import { FeatureShowcase } from "@/components/home/feature-showcase";
@@ -21,7 +20,9 @@ export default function Home() {
         <div className={styles.heroCopy}>
           <h1 id="page-title">Watch the rally.<br /><span>Read the game.</span></h1>
           <p className={styles.heroDescription}>Your favorite rallies. A closer look at every shot.</p>
-          <DemoAction />
+          <div className={styles.demoAction}>
+            <Link className={styles.demoButton} href="/library">Browse the library</Link>
+          </div>
           <MatchLinkForm />
         </div>
 
