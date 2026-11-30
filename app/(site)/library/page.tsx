@@ -11,7 +11,7 @@ import styles from "./library.module.css";
 
 export const metadata: Metadata = pageMetadata({
   title: "Badminton match library",
-  description: "Badminton matches to watch rally by rally, with shot analysis and 3D replays: finals and semifinals from the 2025 BWF World Tour.",
+  description: "Badminton matches to watch rally by rally, with shot analysis and 3D replays: men’s and women’s singles from BWF tournaments, 2018 to 2025.",
   path: "/library",
 });
 
@@ -100,7 +100,7 @@ export default function LibraryPage() {
     <main id="main" className={styles.library}>
       <header className={styles.heading}>
         <h1>Library</h1>
-        <p>Men’s singles finals and semifinals from the 2025 BWF World Tour, with dead time and replays cut so every rally is ready to watch.</p>
+        <p>Men’s and women’s singles from BWF tournaments, 2018 to 2025, with dead time and replays cut so every rally is ready to watch.</p>
       </header>
       {process.env.MINTONIX_LOCAL_MATCHES_DIR ? (
         <Suspense fallback={<p className={styles.count} role="status">Loading matches…</p>}>
